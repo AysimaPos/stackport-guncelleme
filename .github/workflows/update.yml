@@ -1,0 +1,70 @@
+name: Update the version list
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['robot/**', '.github/workflows/update.yml']
+
+concurrency:
+  group: update-list
+
+permissions: {}
+
+jobs:
+  # Downloads and runs new programs, so this job may only read.
+  find:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+      failed: ${{ steps.update.outputs.failed }}
+      manifest: ${{ steps.update.outputs.manifest }}
+      problems: ${{ steps.update.outputs.problems }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 robot/test_robot.py
+      - id: update
+        run: python3 robot/update.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # May write, so it runs none of the programs, and fetches every new file once more to see for
+  # itself that the list tells the truth.
+  publish:
+    needs: find
+    if: needs.find.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env:
+          MANIFEST: ${{ needs.find.outputs.manifest }}
+        run: |
+          printf '%s' "$MANIFEST" | base64 --decode > new.json
+          python3 robot/publish.py manifest.json new.json > message.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --file message.txt -- manifest.json
+          git push
+
+  # A failed run is what makes GitHub send an e-mail. What could be checked is published anyway.
+  report:
+    needs: [find, publish]
+    if: always() && needs.find.outputs.failed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          PROBLEMS: ${{ needs.find.outputs.problems }}
+        run: |
+          printf '%s\n' "$PROBLEMS"
+          exit 1
