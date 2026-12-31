@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "revision": 2026123101,
+  "packages": {
+    "php": {
+      "name": "PHP",
+      "kind": "runtime",
+      "versions": [
+        {
+          "version": "8.5.13",
+          "series": "8.5",
+          "assets": {
+            "cli": {
+              "url": "https://dl.static-php.dev/v3/php-bin/bulk/php-8.5.13-cli-macos-aarch64.tar.gz",
+              "sha256": "b701da79416f1953d1adf967c14e92f5a555a2f3d179e43a4f81071695180d6a",
+              "size": 38553260
+            },
+            "fpm": {
+              "url": "https://dl.static-php.dev/v3/php-bin/bulk/php-8.5.13-fpm-macos-aarch64.tar.gz",
+              "sha256": "120c9da77b7f4d3a4739b787b268b6bf4c41991c5a9e782bbb50d356d72a8658",
+              "size": 38577063
+            }
+          }
+        },
+        {
+          "version": "8.4.28",
+          "series": "8.4",
+          "default": true,
+          "assets": {
+            "cli": {
+              "url": "https://dl.static-php.dev/v3/php-bin/bulk/php-8.4.28-cli-macos-aarch64.tar.gz",
+              "sha256": "605174f85010c3169c41e036fe3748957cf349f7112769f290c2711e6d558f0f",
+              "size": 37071529
+            },
+            "fpm": {
+              "url": "https://dl.static-php.dev/v3/php-bin/bulk/php-8.4.28-fpm-macos-aarch64.tar.gz",
+              "sha256": "f0a9b5464606d72c7ddacf0ea01af789821da4dd4716a32633dbcec1ca2709f4",
+              "size": 37095293
+            }
+          }
+        },
+        {
+          "version": "8.3.37",
+          "series": "8.3",
+          "assets": {
+            "cli": {
+              "url": "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-cli-macos-aarch64.tar.gz",
+              "sha256": "aebd05bbd01d4627ee6e9dcd1adf4ebeed6ac947d85ee194ec188e5e52300ee2",
+              "size": 36409941
+            },
+            "fpm": {
+              "url": "https://dl.static-php.dev/v3/php-bin/bulk/php-8.3.37-fpm-macos-aarch64.tar.gz",
+              "sha256": "d8e576ff9f83ea3080c6eb3b169956b5b8f6a357443fc14613500b6e1a84bf26",
+              "size": 36440242
+            }
+          }
+        },
+        {
+          "version": "8.2.36",
+          "series": "8.2",
+          "assets": {
+            "cli": {
+              "url": "https://dl.static-php.dev/v3/php-bin/bulk/php-8.2.36-cli-macos-aarch64.tar.gz",
+              "sha256": "8a90fbd59df30499692a85edc6802dd1f471886bca0dffde9f013b5298d38a02",
+              "size": 36290961
+            },
+            "fpm": {
+              "url": "https://dl.static-php.dev/v3/php-bin/bulk/php-8.2.36-fpm-macos-aarch64.tar.gz",
+              "sha256": "8b9a6d048ea0b326edc510be565f6cf945ebe7017c84bd1ecd0649a240178a94",
+              "size": 36315475
+            }
+          }
+        }
+      ]
+    },
+    "cacert": {
+      "name": "CA sertifika paketi (curl)",
+      "kind": "tool",
+      "versions": [
+        {
+          "version": "2026-12-03",
+          "default": true,
+          "assets": {
+            "pem": {
+              "url": "https://curl.se/ca/cacert-2026-12-03.pem",
+              "sha256": "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12",
+              "size": 189475,
+              "kind": "file"
+            }
+          }
+        }
+      ]
+    },
+    "nginx": {
+      "name": "Nginx",
+      "kind": "runtime",
+      "versions": [
+        {
+          "version": "1.30.9",
+          "default": true,
+          "build": {
+            "nginx": {
+              "url": "https://nginx.org/download/nginx-1.30.9.tar.gz",
+              "sha256": "ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039",
+              "dir": "nginx-1.30.9"
+            },
+            "openssl": {
+              "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.8/openssl-3.5.8.tar.gz",
+              "sha256": "a8f84a39918ec6415ce765d9b429d313ba97b8143169c172e734b9514464f5b2",
+              "dir": "openssl-3.5.8"
+            },
+            "pcre2": {
+              "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.48/pcre2-10.48.tar.gz",
+              "sha256": "ebcc25aadf2a51fa1fefa9b8bc9e7a79b3dae86870a0f1152a22e42befd46888",
+              "dir": "pcre2-10.48"
+            },
+            "zlib": {
+              "url": "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz",
+              "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
+              "dir": "zlib-1.3.2"
+            }
+          }
+        }
+      ]
+    },
+    "mysql": {
+      "name": "MySQL",
+      "kind": "runtime",
+      "versions": [
+        {
+          "version": "8.4.13",
+          "series": "8.4",
+          "default": true,
+          "lts": true,
+          "assets": {
+            "tarball": {
+              "url": "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13-macos15-arm64.tar.gz",
+              "sha256": "f324f8950e24d4147470bbc6a6ef0b90ef93b91d3fc74154b3d2ba085b44912a",
+              "size": 165362783,
+              "kind": "tarGz",
+              "stripComponents": 1
+            }
+          }
+        }
+      ]
+    },
+    "phpmyadmin": {
+      "name": "phpMyAdmin",
+      "kind": "webApp",
+      "versions": [
+        {
+          "version": "5.2.3",
+          "default": true,
+          "assets": {
+            "zip": {
+              "url": "https://files.phpmyadmin.net/phpMyAdmin/5.2.3/phpMyAdmin-5.2.3-all-languages.zip",
+              "sha256": "2d2e13c735366d318425c78e4ee2cc8fc648d77faba3ddea2cd516e43885733f",
+              "size": 16431330,
+              "kind": "zip",
+              "stripComponents": 1
+            }
+          }
+        }
+      ]
+    },
+    "composer": {
+      "name": "Composer",
+      "kind": "tool",
+      "versions": [
+        {
+          "version": "2.11.4",
+          "default": true,
+          "assets": {
+            "phar": {
+              "url": "https://getcomposer.org/download/2.11.4/composer.phar",
+              "sha256": "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de",
+              "size": 3846884,
+              "kind": "file"
+            }
+          }
+        }
+      ]
+    },
+    "node": {
+      "name": "Node.js",
+      "kind": "tool",
+      "versions": [
+        {
+          "version": "24.24.0",
+          "default": true,
+          "lts": true,
+          "assets": {
+            "tar": {
+              "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz",
+              "sha256": "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14",
+              "size": 53188409,
+              "stripComponents": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}
