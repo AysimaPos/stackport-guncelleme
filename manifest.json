@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": 2026123101,
+  "revision": 2026123102,
   "packages": {
     "php": {
       "name": "PHP",
@@ -185,6 +185,18 @@
       "name": "Node.js",
       "kind": "tool",
       "versions": [
+        {
+          "version": "26.15.1",
+          "lts": true,
+          "assets": {
+            "tar": {
+              "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz",
+              "sha256": "61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515",
+              "size": 58495756,
+              "stripComponents": 1
+            }
+          }
+        },
         {
           "version": "24.24.0",
           "default": true,
