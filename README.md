@@ -33,4 +33,4 @@ GitHub, 60 gün hiç değişiklik olmayan depolarda zamanlanmış işleri kapat�
 
 `manifest.json` düzenlendiğinde `revision` mutlaka artırılmalıdır (`YYYYAAGGNN`); uygulama daha büyük olmayan bir listeyi almaz.
 
-Robotun testleri: `python3 robot/test_robot.py`
+Robotun testleri: `python3 robot/test_robot.py`. Testler yayımlanan listeyle değil, hiç değişmeyen `robot/test_manifest.json` ile çalışır; o dosyanın güncellenmesi gerekmez.

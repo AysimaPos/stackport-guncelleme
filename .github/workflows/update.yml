@@ -26,8 +26,11 @@ jobs:
       manifest: ${{ steps.update.outputs.manifest }}
       problems: ${{ steps.update.outputs.problems }}
     steps:
+      # The branch as it is now: without `ref` a run that had to wait for another one gets the commit
+      # it was started for, finds the same versions again and cannot push them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.ref }}
           persist-credentials: false
       - run: python3 robot/test_robot.py
       - id: update
@@ -46,6 +49,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
       - env:
           MANIFEST: ${{ needs.find.outputs.manifest }}
         run: |

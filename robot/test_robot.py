@@ -2,10 +2,13 @@
 
 import base64
 import copy
+import http.client
+import io
 import json
 import os
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import catalog
 import fetch
@@ -20,6 +23,12 @@ MYSQL = "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-{0}-{1}-arm64.tar.gz"
 
 
 def listed():
+    """The list these tests work on: a copy that stays as it is. The robot changes the published one
+    (`published`) on its own, and a test that names a version of that one fails the day after."""
+    return json.loads((ROOT / "robot/test_manifest.json").read_text())
+
+
+def published():
     return json.loads((ROOT / "manifest.json").read_text())
 
 
@@ -265,6 +274,21 @@ class NewLines(unittest.TestCase):
         self.assertEqual(result.manifest["packages"]["php"]["versions"][0]["series"], "8.6")
         self.assertTrue(result.manifest["packages"]["node"]["versions"][0]["lts"])
 
+    def test_the_day_after_both_lines_move_on_in_their_places(self):
+        before = with_new_node("26.15.1")
+        newer = {"26.15.1": "26.16.0", "24.24.0": "24.25.0"}
+
+        def prepare(package, entry, new, web, manifest):
+            after = updated("node", "24.24.0", new.version)["packages"]["node"]["versions"][0]
+            return dict(entry, version=new.version, assets=after["assets"])
+
+        result = update.run(before, None, today="20270105", prepare=prepare, look_ahead=lambda *_: None,
+                            look=lambda _, entry, web: entry["version"] in newer and update.Found(newer[entry["version"]], None))
+        self.assertEqual(result.failures, [])
+        self.assertEqual(result.changes, ["Node.js 26.15.1 → 26.16.0", "Node.js 24.24.0 → 24.25.0"])
+        self.assertEqual([(v["version"], v.get("default")) for v in result.manifest["packages"]["node"]["versions"]],
+                         [("26.16.0", None), ("24.25.0", True)])
+
     def test_choosing_a_new_line(self):
         php = [{"version": v} for v in ("8.5.13", "8.4.28")]
         self.assertEqual(update.choose_line("php", php, ["8.6.1", "8.6.2", "8.5.14", "8.4.29"]), "8.6.2")
@@ -326,6 +350,27 @@ class Downloads(unittest.TestCase):
     def test_plain_http_is_refused(self):
         with self.assertRaises(fetch.FetchError):
             fetch.Web().text("http://nodejs.org/dist/index.json")
+
+
+class Retries(unittest.TestCase):
+    """A connection that breaks is tried again; one that stays broken is a FetchError like any other."""
+
+    def text_from(self, *answers):
+        web = fetch.Web()
+        with mock.patch.object(web, "_open", side_effect=answers) as opened, mock.patch("fetch.time.sleep"):
+            try:
+                return web.text("https://nodejs.org/dist/index.json"), opened.call_count
+            except fetch.FetchError as e:
+                return e, opened.call_count
+
+    def test_an_answer_cut_off_in_the_middle_is_fetched_again(self):
+        self.assertEqual(self.text_from(http.client.IncompleteRead(b"[{"), io.BytesIO(b"[]")), ("[]", 2))
+
+    def test_a_connection_that_stays_broken_is_a_fetch_error(self):
+        """Anything else would end the whole run, and with it the updates that were found."""
+        problem, attempts = self.text_from(*[http.client.IncompleteRead(b"[{")] * fetch.ATTEMPTS)
+        self.assertIsInstance(problem, fetch.FetchError)
+        self.assertEqual(attempts, fetch.ATTEMPTS)
 
 
 class ListedFiles(unittest.TestCase):
@@ -395,7 +440,7 @@ class Handover(unittest.TestCase):
 
 class Shape(unittest.TestCase):
     def test_the_published_list_is_valid(self):
-        catalog.check(listed(), listed())
+        catalog.check(published(), published())
 
     def test_damage_is_refused(self):
         def http(m): m["packages"]["php"]["versions"][0]["assets"]["cli"]["url"] = "http://x/y.tgz"

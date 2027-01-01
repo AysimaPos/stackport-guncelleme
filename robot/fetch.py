@@ -1,6 +1,7 @@
 """Everything that goes over the network: HTTPS only, with retries, and nothing unchecked."""
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -55,7 +56,8 @@ class Web:
                 problem = "HTTP %d" % e.code
                 if e.code < 500 and e.code != 429:
                     break
-            except (OSError, ValueError) as e:
+            # HTTPException: the connection broke in the middle of an answer. It is not an OSError.
+            except (OSError, ValueError, http.client.HTTPException) as e:
                 problem = str(e)
         raise FetchError("%s: %s" % (url, problem))
 
